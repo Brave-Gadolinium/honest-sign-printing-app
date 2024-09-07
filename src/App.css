@@ -1,0 +1,14 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.App-header {
+  padding: 20px;
+  color: rgb(0, 0, 0);
+  text-align: center;
+}
+
+img {
+  max-width: 100px;
+}
