@@ -58,7 +58,6 @@
 
 /* Кнопка "Далее" */
 .next-button {
-    margin-top: 20px;
     padding: 10px 20px;
     background-color: #1890ff;
     color: white;
@@ -185,13 +184,17 @@
     color: white;
     cursor: pointer;
 }
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
     /* display: none; <- Crashes Chrome on hover */
     -webkit-appearance: none;
     margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
 }
+
 .Modelslist {
+    border: 1px solid black;
+    margin-bottom: 12px;
     display: grid;
     grid-template-columns: repeat(5, minmax(30px, auto)); /* Максимум 5 колонок */
     grid-template-rows: repeat(10, minmax(30px, auto)); /* Количество строк */
@@ -200,4 +203,7 @@ input::-webkit-inner-spin-button {
     overflow-y: auto; /* Скролл, если количество элементов больше 50 */
     padding: 10px;
     grid-auto-flow: column; /* Элементы идут сверху вниз по столбцам */
+}
+.headerForChooseSizeArea {
+    margin: 70px 0 21px 0;
 }

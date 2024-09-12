@@ -12,3 +12,10 @@
 img {
   max-width: 100px;
 }
+.displayoff {
+  display: none;
+}
+
+.displayon {
+  display: '';
+}

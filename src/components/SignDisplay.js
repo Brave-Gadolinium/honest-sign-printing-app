@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../css/CheckboxStyles.css'; // Подключаем стили для чекбоксов
 
 
@@ -64,7 +64,7 @@ const brands = [
             { "id": 40, "name": "Model J7", "sizes": [38, 39, 41] },
             { "id": 41, "name": "Model A7", "sizes": [38, 39, 40] },
             { "id": 42, "name": "Model B7", "sizes": [40, 41, 42] },
-            { "id": 43, "name": "Model C7", "sizes": [37, 38, 39, 40] },
+            { "id": 43, "name": "Model C7", "sizes": [37, 38, 39, 40,37, 38, 39, 40,37, 38, 39, 40,37, 38, 39, 40] },
             { "id": 44, "name": "Model D7", "sizes": [39, 41, 42] },
             { "id": 45, "name": "Model E7", "sizes": [36, 37, 38] },
             { "id": 46, "name": "Model F7", "sizes": [39, 40, 42] },
@@ -78,6 +78,7 @@ const brands = [
 ];
 
 const SignDisplay = () => {
+    const [data, setData] = useState([]); // Состояние для хранения данных
     const [selectedBrand, setSelectedBrand] = useState(null); // Состояние для выбранного бренда
     const [selectedModels, setSelectedModels] = useState([]); // Состояние для выбранных моделей
     const [showSizes, setShowSizes] = useState(false); // Состояние для отображения размеров
@@ -112,6 +113,17 @@ const SignDisplay = () => {
         setshowButtonPrint(true); // Показываем размеры
     };
 
+    useEffect(() => {
+        // Запрос к серверу
+        fetch('http://localhost:5000/getkyz')
+          .then(response => response.json())
+          .then(data => {
+            console.log(data); // Выводим данные в консоль
+            setData(data); // Сохраняем данные в состояние
+          })
+          .catch(error => console.error('Ошибка:', error));
+      }, []); // Пустой массив зависимостей, чтобы запрос выполнился только один раз при загрузке компонента    
+
     return (
         <main>
             <h2>Выберите бренд</h2>
@@ -129,7 +141,7 @@ const SignDisplay = () => {
 
             {selectedBrand && (
                 <div>
-                    <h3>Выберите модели обуви из бренда {selectedBrand.nameBrand}</h3>
+                    <h3 className='headerForChooseSizeArea'>Выберите модели обуви из бренда {selectedBrand.nameBrand}</h3>
                     <div className='Modelslist'>
                         {selectedBrand.models.map((model) => (
                             <div key={model.id} className="checkbox-item">
@@ -172,6 +184,9 @@ const SignDisplay = () => {
                             </button>
                         </div>
                     )}
+                    {data.map((item, index) => (
+                        <li key={index}>{item}</li>
+                    ))}
                 </div>
             )}
         </main>
