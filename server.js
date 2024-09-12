@@ -5,8 +5,14 @@ const port = 5000;
 const cors = require('cors');
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
+const multer = require('multer');
+const path = require('path');
 
 app.use(cors()); // Разрешает все источники
+
+// Настройка multer для загрузки файлов
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
 
 // Подключение к базам данных
 const MainDbForKyz = new sqlite3.Database('./database/honestsigndb.db', sqlite3.OPEN_READWRITE, (err) => {
@@ -35,7 +41,7 @@ const saveDataAboutDelivery = new sqlite3.Database('./database/SaveDataAboutDeli
 // });
 
 // Маршрут для получения данных
-app.get('/getkyz', async (req, res) => {
+app.get('/api/getkyz', async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM your_table');
     res.json(result.rows);
@@ -45,7 +51,7 @@ app.get('/getkyz', async (req, res) => {
 });
 
 // Загрузка нового киза
-app.post('/uploadNewKyz', upload.single('pdf'), async (req, res) => {
+app.post('/api/uploadNewKyz', upload.single('pdf'), async (req, res) => {
   try {
       if (!req.file) {
           return res.status(400).send({ message: 'No file uploaded.' });
@@ -66,7 +72,7 @@ app.post('/uploadNewKyz', upload.single('pdf'), async (req, res) => {
 });
 
 // KYZ
-app.get('/kyzSizes', (req, res) => {
+app.get('/api/kyzSizes', (req, res) => {
   const brand = req.query.brand;
   if (brand != 'Best26'){
       const query = `
@@ -109,7 +115,7 @@ app.get('/kyzSizes', (req, res) => {
   }
 });
 
-app.get('/kyz', (req, res) => {
+app.get('/api/kyz', (req, res) => {
   const size = req.query.Size;
   const brand = req.query.brand;
   const model = req.query.Model;
@@ -156,7 +162,7 @@ app.get('/kyz', (req, res) => {
 });
 
 // Получение ЧЗ для финального скачивания документов
-app.post('/getlineToFinishDocument', (req, res) => {
+app.post('/api/getlineToFinishDocument', (req, res) => {
   const { kyz, size, brand } = req.body;
   // Валидация входных данных
   if (!kyz || !size || !brand) {
@@ -180,7 +186,7 @@ app.post('/getlineToFinishDocument', (req, res) => {
 });
 
 // Сохранение информации о поставке в базе данных SaveDataAboutDelivery
-app.post('/SaveDataKyzToDB', (req, res) => {
+app.post('/api/SaveDataKyzToDB', (req, res) => {
   const { date, delivery, quantity } = req.body;
   if (typeof delivery !== 'string') {
       return res.status(400).json({ error: 'Delivery must be a string' });
@@ -198,7 +204,7 @@ app.post('/SaveDataKyzToDB', (req, res) => {
 });
 
 // Обновление статуса киза
-app.put('/kyzUpdatestatus', (req, res) => {
+app.put('/api/kyzUpdatestatus', (req, res) => {
   const { line, dateNow  } = req.body;
   const stmt = dbKYZ.prepare("UPDATE lines SET Status = 'Used', created_at = ? WHERE line = ?");
   stmt.run(dateNow, line, function(err) {
@@ -212,12 +218,8 @@ app.put('/kyzUpdatestatus', (req, res) => {
   stmt.finalize();
 });
 
-// Конфигурация multer для обработки загрузки файлов
-const storage = multer.memoryStorage();
-const upload = multer({ storage: storage });
-
 // Загрузка нового киза
-app.post('/uploadNewKyz', upload.single('pdf'), async (req, res) => {
+app.post('/api/uploadNewKyz', upload.single('pdf'), async (req, res) => {
   try {
       if (!req.file) {
           return res.status(400).send({ message: 'No file uploaded.' });
@@ -238,7 +240,7 @@ app.post('/uploadNewKyz', upload.single('pdf'), async (req, res) => {
 });
 
 // Получение списка успешных доставок
-app.get('/getdeliveryinfo/:id', (req, res) => {
+app.get('/api/getdeliveryinfo/:id', (req, res) => {
   const deliveryId = req.params.id;
   saveDataAboutDelivery.get('SELECT * FROM DeliveryData WHERE id = ?', [deliveryId], (err, row) => {
     if (err) {
@@ -293,7 +295,7 @@ transferAndDeleteOldRecords();
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Получить размер
-app.get('/getWbSizeArmbest', (req, res) => {
+app.get('/api/getWbSizeArmbest', (req, res) => {
   const skus = req.query.skus;
   db.get(`SELECT tech_size FROM product_sizesArmbest WHERE skus = ?`, [skus], (err, row) => {
       if (err) {
@@ -305,7 +307,7 @@ app.get('/getWbSizeArmbest', (req, res) => {
       }
   });
 });
-app.get('/getWbSizeBest26', (req, res) => {
+app.get('/api/getWbSizeBest26', (req, res) => {
   const skus = req.query.skus;
   db.get(`SELECT tech_size FROM product_sizesBest26 WHERE skus = ?`, [skus], (err, row) => {
       if (err) {
@@ -317,7 +319,7 @@ app.get('/getWbSizeBest26', (req, res) => {
       }
   });
 });
-app.get('/getWbSizeBestShoes', (req, res) => {
+app.get('/api/getWbSizeBestShoes', (req, res) => {
   const skus = req.query.skus;
   db.get(`SELECT tech_size FROM product_sizesBestShoes WHERE skus = ?`, [skus], (err, row) => {
       if (err) {

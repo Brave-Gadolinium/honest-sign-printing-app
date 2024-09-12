@@ -6,6 +6,11 @@ const AdminPanel = () => {
     const [HonestSign, addNewHonestSign] = useState('');
     const [password, setPasswordAdminPanel] = useState('');
     const [error, setError] = useState('');
+    const [pdfFile, setPdfFile] = useState(null);
+
+    const handleFileChange = (e) => {
+        setPdfFile(e.target.files[0]);
+    };
 
     const handleLogin = (e) => {
         e.preventDefault();
@@ -17,8 +22,10 @@ const AdminPanel = () => {
         }
     };
 
-    const addNewKyz = (e) => {
+    const addNewKyz = async (e) => {
         e.preventDefault();
+        console.log(pdfFile)
+
         if (brend === 'Armbest') {
             alert('Согласны добавить КИЗ на Armbest');
             // Логика перехода в панель администратора
@@ -29,6 +36,30 @@ const AdminPanel = () => {
         } else if (brend === 'OZON') {
             alert('Согласны добавить КИЗ на OZON');
         }
+        console.log('!')
+        if (!pdfFile) {
+            setError('Пожалуйста, выберите PDF-файл');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/kyzUpdatestatus', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (response.ok) {
+                alert('PDF успешно загружен');
+            } else {
+                alert('Ошибка при загрузке PDF');
+            }
+        } catch (err) {
+            console.error('Ошибка:', err);
+        }
+
+        const formData = new FormData();
+        formData.append('file', pdfFile);
+
     };
 
     const AddKyzToArmbest = (e) => {
@@ -89,9 +120,9 @@ const AdminPanel = () => {
 
                 <form onSubmit={addNewKyz}>
                         <input 
-                            type="file" 
-                            value={HonestSign} 
-                            onChange={(e) => addNewHonestSign(e.target.value)} 
+                            type="file"
+                            accept="application/pdf"
+                            onChange={addNewHonestSign} 
                         />
                     {error && <p style={{ color: 'red' }}>{error}</p>}
                     <button type="submit">Добавить</button>
