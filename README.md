@@ -1,59 +1,66 @@
-# selection-printing_honestsign
-Application for selecting and printing an honest sign with storage in a database
+# Honest Sign Printing App
 
-Для разработки приложения для выбора и печати честного знака с хранением в базе данных, можно использовать следующие технологии и архитектуру:
+A web application for selecting, viewing, and printing product codes while keeping the processing flow explicit and easy to verify.
 
-Технологии:
-Frontend:
+## Purpose
 
-React.js или Vue.js: для создания интерфейса пользователя, позволяющего выбирать и просматривать честные знаки.
-HTML5 + CSS3 + JavaScript: для базовой верстки и интерактивности.
-Ant Design или Material-UI: для готовых компонентов интерфейса.
-Axios или Fetch API: для общения с backend через REST API.
-Backend:
+The project is a small full-stack prototype for a controlled print workflow: load available codes, select an item, prepare a printable document, and send it to the browser print flow.
 
-Node.js + Express: для создания REST API, обрабатывающего запросы от клиента.
-MongoDB (NoSQL) или PostgreSQL (SQL): для хранения текстовых данных и честного знака в формате BLOB.
-Multer (если использован Node.js) для загрузки файлов (честного знака) на сервер.
-База данных:
+## Main capabilities
 
-MongoDB: хорош для работы с файлами в BLOB-формате, а также текстовыми данными, благодаря встроенной поддержке GridFS для хранения больших файлов.
-PostgreSQL: альтернатива для реляционных данных с поддержкой BLOB-типов для хранения честных знаков.
-PDF-генерация и печать:
+- React interface for browsing and selecting codes
+- Express server for application endpoints
+- Local SQLite-backed storage for development data
+- PDF processing helpers
+- Printable result view
+- Basic frontend tests
 
-pdf-lib или PDFKit: для генерации PDF-файлов и добавления честного знака на документ.
-Print.js или встроенные возможности браузера для вызова печати PDF-файлов.
-Архитектура приложения:
-Frontend:
+## Stack
 
-Интерфейс, позволяющий пользователю:
-Загрузить честный знак (изображение или PDF).
-Выбрать текстовые данные (например, описание товара).
-Отправить запрос на печать выбранного знака.
-Backend (Node.js + Express):
+- React 18
+- JavaScript
+- Node.js and Express
+- SQLite
+- Ant Design
+- pdf processing utilities
+- Create React App
 
-API для:
-Загрузки и хранения файлов честного знака в базе данных (в BLOB формате).
-Получения списка доступных знаков из базы.
-Генерации и отправки PDF-файлов с честным знаком для печати.
-База данных:
+## Structure
 
-Таблица/коллекция с полями для текстовых данных и поля для честного знака (в BLOB-формате).
-Возможность получения и сохранения честного знака в GridFS (если используется MongoDB) или в BLOB-колонке (если используется PostgreSQL).
-Процесс печати:
+- `src/` - React application and UI components
+- `public/` - static assets
+- `server.js` - backend entry point
+- `pdfProcessor.js` - PDF-related processing
+- `database/` - local development storage, excluded from future commits
+- `package.json` - scripts and dependencies
 
-После выбора данных и знака клиент отправляет запрос на сервер.
-Сервер формирует PDF-файл с честным знаком и текстовыми данными.
-PDF передается на фронтенд для вызова печати с помощью браузерного диалога печати или автоматизации через JS.
-Стек:
-Frontend: React.js или Vue.js, Axios, Ant Design/Material UI.
-Backend: Node.js, Express.js, Multer, pdf-lib/PDFKit.
-База данных: MongoDB или PostgreSQL.
-Такое решение позволит гибко управлять как текстовыми данными, так и честными знаками, с возможностью их быстрой печати и отображения.
+## Run locally
 
+```powershell
+npm install
+npm start
+```
 
+Run the backend in a separate terminal when the API flow is needed:
 
+```powershell
+node server.js
+```
 
+## Test and build
 
+```powershell
+npm test
+npm run build
+```
 
+## Status
 
+Prototype suitable for local development and demonstration. Before production use, storage, access control, printing integration, and deployment configuration need to be formalized.
+
+## Limitations and next steps
+
+- No real business data or production documents belong in this repository.
+- Database files, PDFs, exports, logs, and environment files must remain local.
+- Add sanitized fixtures for automated tests.
+- Add a documented API contract and a deployment-safe configuration.
